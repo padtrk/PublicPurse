@@ -20,6 +20,8 @@ Every contract a UK public body reveals it has signed appears on [Find a Tender]
 
 - `build_data.py` reads the Find a Tender API (standard-library Python, no keys) and writes `data/today.json`, `data/yesterday.json` and `data/league.json`.
 - A GitHub Action (`.github/workflows/refresh.yml`) runs it every 15 minutes in the working day and commits the result.
-- `index.html` is a single static page that reads those files. There's no build step.
+- `index.html` is the page and `scene.js` draws the checkout hall in code, pixel by pixel. There's no build step and there are no image files.
+- The four people at the belt stand for the public bodies behind the last four contracts. Their outfit follows the type of body; their faces are invented.
+- Fonts (Silkscreen, Jacquard 12, VT323, Courier Prime) are under the SIL Open Font License.
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
