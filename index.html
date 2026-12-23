@@ -6,120 +6,99 @@
 <title>Public Purse: what the state bought today</title>
 <meta name="description" content="Every contract the UK state reveals it has signed, rung through the till as it is published on Find a Tender.">
 <style>
-@font-face{font-family:"Silkscreen";src:url(fonts/silkscreen-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Jacquard 12";src:url(fonts/jacquard-12-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"VT323";src:url(fonts/vt323-latin-400-normal.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-:root{--ink:#140e18;--night:#1d1624;--stone:#352d3f;--stone2:#4b4253;--mist:#b7a89a;--wood:#3b2018;--wood2:#5a3222;--brass:#dba63a;--brass2:#f8dc84;
- --red:#b4333a;--red2:#7c1f2b;--green:#4c6b38;--paper:#eadbb0;--paper2:#fbf3d6;--px:"VT323",ui-monospace,monospace;--type:"Courier Prime",ui-monospace,monospace}
+@font-face{font-family:Andika;src:url(fonts/andika-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Andika;src:url(fonts/andika-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Grandstander;src:url(fonts/grandstander-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--ink:#33261f;--soft:#6b5a50;--red:#c22f22;--yel:#ffc929;--blue:#25669f;--sky:#bfe4f5;--head:Grandstander,Andika,sans-serif}
 *{box-sizing:border-box}
-html{background:var(--ink);color:var(--paper);color-scheme:dark}
-body{margin:0;font:20px/1.35 var(--px)}
+html{background:#fff;color:var(--ink);color-scheme:light}
+body{margin:0;font:17px/1.5 Andika,system-ui,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--brass2);outline-offset:2px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.wrap{max-width:1320px;margin:0 auto;padding:0 20px}
-
-#stage{position:relative;overflow:hidden;background:var(--night)}
-#cv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
-#tip{position:absolute;z-index:3;pointer-events:none;max-width:290px;background:var(--ink);border:3px solid var(--brass);padding:7px 10px;font-size:19px;line-height:1.1}
-#tip b{font-weight:400;color:var(--brass2);display:block}
-#msg{position:absolute;inset:auto 0 0;background:var(--red2);padding:10px 20px}
-
-/* narration and counters, like a game's status bar */
-.hud{background:var(--ink);border-top:3px solid var(--brass);border-bottom:3px solid var(--wood)}
-.hud .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 34px;padding-top:14px;padding-bottom:16px;align-items:center}
-.say{min-height:76px}
-.say .who{color:var(--brass);font-size:20px}
-.say p{margin:1px 0 0;font-size:27px;line-height:1.1;color:var(--paper2)}
-.say .how{font-size:20px;color:var(--mist)}
-.stats{display:flex;gap:24px}
-.stats div{font-size:18px;line-height:1;color:var(--mist);max-width:8.5em}
-.stats b{display:block;font-size:42px;line-height:.9;line-height:1;color:var(--paper2);font-weight:400;margin-bottom:4px}
-.stats .nc b{color:#f0705f}
-.keys{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.key{background:var(--wood2);border:0;padding:7px 14px 8px;color:var(--paper2);box-shadow:inset 0 -4px 0 var(--wood),inset 0 2px 0 #a56a38}
-.key:hover{background:#7d4a2b}.key:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 var(--wood)}
-.key:disabled{opacity:.5;cursor:default}
-#status{margin-left:auto;font-size:18px;color:var(--mist)}
-
-/* the clerk's desk */
-.desk{background:var(--wood) repeating-linear-gradient(0deg,#0000 0 41px,#24130f 41px 44px,#4a281c 44px 46px);padding:34px 0 44px;border-bottom:6px solid #24130f}
-.desk .wrap{display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);gap:34px;align-items:start}
-.receipt{background:var(--paper2);color:var(--ink);font-family:var(--type);font-size:15px;line-height:1.35;box-shadow:8px 8px 0 #0006;
- clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),97.5% 100%,95% calc(100% - 8px),92.5% 100%,90% calc(100% - 8px),87.5% 100%,85% calc(100% - 8px),82.5% 100%,80% calc(100% - 8px),77.5% 100%,75% calc(100% - 8px),72.5% 100%,70% calc(100% - 8px),67.5% 100%,65% calc(100% - 8px),62.5% 100%,60% calc(100% - 8px),57.5% 100%,55% calc(100% - 8px),52.5% 100%,50% calc(100% - 8px),47.5% 100%,45% calc(100% - 8px),42.5% 100%,40% calc(100% - 8px),37.5% 100%,35% calc(100% - 8px),32.5% 100%,30% calc(100% - 8px),27.5% 100%,25% calc(100% - 8px),22.5% 100%,20% calc(100% - 8px),17.5% 100%,15% calc(100% - 8px),12.5% 100%,10% calc(100% - 8px),7.5% 100%,5% calc(100% - 8px),2.5% 100%,0 calc(100% - 8px));padding:18px 16px 22px}
-.rhead{text-align:center;padding-bottom:10px;border-bottom:2px dashed var(--ink)}
-.rhead strong{display:block;font:30px/1 "Jacquard 12",serif;margin-bottom:4px}
-.filters{display:flex;gap:6px;justify-content:center;margin-top:9px}
-.filters button{background:none;border:2px solid var(--ink);padding:2px 9px 1px;font-size:14px}
-.filters button[aria-pressed=true]{background:var(--ink);color:var(--paper2)}
-#lines{height:540px;overflow-y:auto;scrollbar-color:#a48e62 #0000}
-.line{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px dotted #a48e62;padding:8px 4px 7px}
-.line:hover{background:#f1e3b6}.line[aria-expanded=true]{background:var(--ink);color:var(--paper2)}
-.line:focus-visible{outline-color:var(--red);outline-offset:-3px}
-.line span{display:flex;gap:9px}
-.line .a b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.line .b{font-size:13.5px}
-.line .b i{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.f{font-size:11.5px;font-weight:700;padding:1px 5px 0;white-space:nowrap;align-self:center}
-.f.nocontest{background:var(--red);color:#fff}.f.onebid{background:var(--brass);color:var(--ink)}.f.small{background:#cdb987;color:var(--ink)}.f.withheld{background:var(--ink);color:#fff;outline:1px solid #fff}
-.tot{display:flex;justify-content:space-between;border-top:2px dashed var(--ink);padding-top:10px;font-weight:700;font-size:17px}
-
-.file{position:relative;background:var(--paper);color:var(--ink);font-family:var(--type);padding:30px 34px 28px;box-shadow:8px 8px 0 #0006;min-height:420px}
-.file::before{content:"";position:absolute;left:0;top:-15px;width:210px;height:15px;background:#cdb987;clip-path:polygon(0 0,92% 0,100% 100%,0 100%)}
-.file .top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;align-items:start}
-.file .top img{width:96px;height:96px;image-rendering:pixelated;background:#cdb987;padding:0;border:3px solid var(--ink)}
-.file h2{font-size:23px;line-height:1.22;margin:0 0 6px;overflow-wrap:anywhere;text-wrap:pretty}
-.file .price{font:52px/.9 var(--px);margin:0}
-.file .desc{max-width:64ch;margin:18px 0}
-.file dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:0;margin:0;border-top:2px solid var(--ink)}
-.file dt,.file dd{padding:7px 0 5px;border-bottom:1px dotted #8f7a4e;margin:0;overflow-wrap:anywhere}
-.file dt{color:#6d5a34}
-.file a{color:var(--red2);font-weight:700}
-.stamp{display:inline-block;margin:20px 0 4px;border:4px double currentColor;padding:5px 12px 3px;font:29px/1 var(--px);transform:rotate(-3deg)}
-.stamp.bad{color:var(--red)}.stamp.ok{color:var(--green)}.stamp.meh{color:#6d5a34}.stamp.warn{color:#8a5a10}
-.file.hit .stamp{animation:thump .22s steps(3)}
-@keyframes thump{from{transform:scale(2.2) rotate(-9deg);opacity:0}}
-
-/* league */
-.league{padding-top:54px;padding-bottom:30px}
-.league h2{font:clamp(44px,6vw,72px)/.95 "Jacquard 12",serif;margin:0;color:var(--brass2);font-weight:400}
-.league .sub{max-width:62ch;margin:10px 0 18px;color:var(--mist)}
-.toggle{display:inline-flex;margin-bottom:22px;border:3px solid var(--brass)}
-.toggle button{background:none;border:0;padding:6px 16px 7px}
-.toggle button[aria-pressed=true]{background:var(--brass);color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:36px 40px}
-.cat h3{display:flex;align-items:center;gap:12px;font-size:28px;line-height:1;margin:0;font-weight:400;color:var(--paper2);border-bottom:3px solid var(--stone2);padding-bottom:8px}
-.cat h3 img{width:64px;height:64px;image-rendering:pixelated}
-.cat h3 small{display:block;font-size:19px;font-weight:400;margin-top:3px;color:var(--mist)}
-.cat ol{list-style:none;margin:0;padding:0}
-.cat li{display:flex;gap:11px;padding:7px 0;border-bottom:1px solid #2a2132}
-.cat li>i{font-style:normal;width:1.1em;color:var(--mist)}
-.cat b{font-weight:400}.cat li:first-child{font-size:25px;color:var(--brass2)}
-.cat li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cat a{color:inherit;text-decoration-color:#8f8184;text-underline-offset:3px}
-footer{background:var(--night);margin-top:40px;padding:26px 0 46px;font-size:20px;color:var(--mist)}
-footer h2{font-weight:400;font-size:30px;color:var(--paper2);margin:0 0 8px}
-footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}footer b{color:var(--paper2)}footer a{color:var(--brass2)}
 [hidden]{display:none!important}
-
+.wrap{max-width:1280px;margin:0 auto;padding-left:24px;padding-right:24px}
+#stage{position:relative;overflow:hidden;background:#fff6dd}
+#cv{display:block}
+#tip{position:absolute;z-index:3;pointer-events:none;max-width:290px;background:#fff;border:2.5px solid var(--ink);border-radius:9px;padding:6px 11px;font-size:16px;line-height:1.35}
+#tip b{display:block}
+.hud{border-top:4px solid var(--ink);background:#fff}
+.hud .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 40px;padding-top:16px;padding-bottom:18px;align-items:center}
+.say{min-height:82px}
+.say .who{color:var(--soft)}
+.say p{margin:0;font-size:22px;line-height:1.3;font-weight:700;text-wrap:pretty}
+.stats{display:flex;gap:28px}
+.stats div{font-size:15px;line-height:1.25;color:var(--soft);max-width:8em}
+.stats b{display:block;font:800 36px/1.05 var(--head);color:var(--ink)}
+.stats .nc b{color:var(--red)}
+.keys{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.key{background:var(--yel);border:2.5px solid var(--ink);border-radius:10px;padding:6px 16px;font-weight:700}
+.key:hover{background:#ffd95f}.key:active{transform:translateY(2px)}.key:disabled{opacity:.5;cursor:default}
+#swap,#snd{background:#fff}#swap:hover,#snd:hover{background:var(--sky)}
+#status{margin-left:auto;color:var(--soft);font-size:16px}
+.desk{background:#cfeac3;border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);padding:34px 0 42px}
+.desk .wrap{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:32px;align-items:start}
+.receipt,.file{background:#fff;border:2.5px solid var(--ink)}
+.receipt{padding:18px 16px 14px;border-radius:4px}
+.rhead{text-align:center;padding-bottom:12px;border-bottom:2px dashed var(--ink);line-height:1.4}
+.rhead strong{display:block;font:800 30px/1.1 var(--head);color:var(--red)}
+.filters{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.filters button{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:1px 13px;font-size:16px}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+#lines{height:560px;overflow-y:auto}
+.line{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #d9d2c8;padding:7px 6px;line-height:1.4}
+.line:hover{background:#fff3d4}.line[aria-expanded=true]{background:var(--sky)}
+.line:focus-visible{outline-offset:-3px}
+.line span{display:flex;gap:9px}
+.line .a{font-variant-numeric:tabular-nums}
+.line .a b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.line .b{font-size:15px;color:#54463d}
+.line .b i{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f{font-size:13px;font-weight:700;padding:0 8px;border-radius:99px;white-space:nowrap;align-self:center;line-height:1.5}
+.f.nocontest{background:var(--red);color:#fff}.f.onebid{background:var(--yel);color:var(--ink)}.f.small{background:#ece7df;color:var(--ink)}.f.withheld{background:var(--ink);color:#fff}
+.tot{display:flex;justify-content:space-between;border-top:2px dashed var(--ink);padding:10px 4px 0;font-weight:700;font-size:18px}
+.file{border-radius:14px;padding:28px 32px}
+.file .top{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;align-items:center}
+.file .top img{width:112px;height:110px;background:var(--sky);border-radius:12px}
+.file h2{font-size:24px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere;text-wrap:pretty}
+.file .price{font:800 42px/1.05 var(--head);margin:0;color:var(--blue)}
+.file .desc{max-width:66ch;margin:16px 0}
+.file dl{display:grid;grid-template-columns:8em minmax(0,1fr);margin:0}
+.file dt,.file dd{padding:7px 0;border-top:1px solid #d9d2c8;margin:0;overflow-wrap:anywhere}
+.file dt{color:var(--soft)}
+.file a{color:var(--blue);font-weight:700}
+.stamp{display:inline-block;margin:18px 0 0;border-radius:99px;padding:2px 18px;font-weight:700;font-size:19px}
+.stamp.bad{background:var(--red);color:#fff}.stamp.ok{background:#2f7a35;color:#fff}.stamp.meh{background:#ece7df}.stamp.warn{background:var(--yel)}
+.league{padding-top:54px;padding-bottom:30px}
+.league h2{font:800 clamp(38px,5vw,58px)/1 var(--head);margin:0;color:var(--red)}
+.league .sub{max-width:68ch;margin:12px 0 18px;color:#54463d}
+.toggle{display:inline-flex;margin-bottom:26px;border:2.5px solid var(--ink);border-radius:99px;overflow:hidden}
+.toggle button{background:#fff;border:0;padding:5px 18px}
+.toggle button[aria-pressed=true]{background:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:38px 40px}
+.cat h3{display:flex;align-items:center;gap:14px;font-size:21px;line-height:1.25;margin:0;border-bottom:3px solid var(--ink);padding-bottom:9px}
+.cat h3 img{width:70px;height:69px}
+.cat h3 small{display:block;font-size:15.5px;font-weight:400;color:var(--soft)}
+.cat ol{list-style:none;margin:0;padding:0}
+.cat li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #e4ded5}
+.cat li>i{font-style:normal;width:1em;color:var(--soft)}
+.cat li:first-child{background:linear-gradient(#ffc92966,#ffc92966);margin:0 -8px;padding:8px;font-weight:700}
+.cat li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat li b{font-variant-numeric:tabular-nums}
+.cat a{color:inherit;text-decoration-color:#a99b8e;text-underline-offset:3px}
+footer{background:#fff3d4;border-top:4px solid var(--ink);margin-top:44px;padding:28px 0 46px}
+footer h2{font:800 26px/1.2 var(--head);margin:0 0 8px}
+footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}footer a{color:var(--blue)}
 @media (max-width:900px){
- .hud .wrap{grid-template-columns:minmax(0,1fr)}
- .stats{justify-content:space-between;gap:12px}
- .desk .wrap{grid-template-columns:minmax(0,1fr)}
- .desk{padding-top:26px}
- #lines{height:420px}
- .file{padding:24px 18px;order:-1;min-height:0}
- #status{margin-left:0;flex-basis:100%}
-}
-@media (max-width:520px){.wrap{padding:0 14px}.file .top{grid-template-columns:64px minmax(0,1fr);gap:14px}.file .top img{width:64px;height:64px}.file dl{grid-template-columns:6.6em minmax(0,1fr)}.say{min-height:104px}.say p{font-size:24px}.stats b{font-size:34px}.stats div{font-size:16px}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+ .hud .wrap{grid-template-columns:minmax(0,1fr)}.stats{justify-content:space-between;gap:10px}
+ .desk .wrap{grid-template-columns:minmax(0,1fr)}.desk{padding-top:24px}#lines{height:430px}.file{padding:20px 18px;order:-1}
+ #status{margin-left:0;flex-basis:100%}}
+@media (max-width:520px){.wrap{padding-left:14px;padding-right:14px}.say p{font-size:20px}.stats b{font-size:27px}.stats div{font-size:14px}.file .top{grid-template-columns:76px minmax(0,1fr);gap:14px}.file .top img{width:76px;height:75px}.file h2{font-size:19px}.file .price{font-size:30px}.file dl{grid-template-columns:6.4em minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <h1 class="sr">Public Purse: what the state bought today</h1>
-<div id="stage"><canvas id="cv" role="img" aria-label="A pixel-art checkout in a gothic hall. Contracts ride the belt in front of the public bodies that bought them, then drop into a basket if worth £1m or more, or a jar if smaller. The receipt below lists them all."></canvas><div id="tip" hidden></div></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="A picture-book shop checkout staffed by a walrus. Contracts ride the belt in front of animals standing in for the public bodies that bought them, then drop into a basket if worth £1m or more, or a jar if smaller. The receipt below lists them all."></canvas><div id="tip" hidden></div></div>
 
 <section class="hud" aria-label="Today so far"><div class="wrap">
   <div class="say" id="say"><div class="who">Opening the till</div></div>
@@ -134,7 +113,7 @@ footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}foote
   <article class="file" id="file" aria-live="polite"></article>
 </div></section>
 
-<section class="league wrap" aria-labelledby="lgh"><h2 id="lgh">Category Champions</h2><p class="sub" id="lgsub"></p>
+<section class="league wrap" aria-labelledby="lgh"><h2 id="lgh">Category champions</h2><p class="sub" id="lgsub"></p>
   <div class="toggle" role="group" aria-label="Rank by"><button data-k="byValue" aria-pressed="true">By value</button><button data-k="byCount" aria-pressed="false">By contracts won</button></div>
   <div class="grid" id="league"></div></section>
 <footer><div class="wrap">
@@ -145,7 +124,7 @@ footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}foote
     <li><b>Frameworks are left out of the totals.</b> These are umbrella agreements with ceiling values that may never be spent. The contracts later bought under them are counted.</li>
     <li><b>A "no contest" stamp is not an accusation.</b> Some work can only be done by one supplier, such as moving a gas main that a utility owns. The stamp marks where to look, and the notice gives the stated reason.</li>
     <li><b>The league counts each registered company separately.</b> Firms that win through several subsidiaries aren't combined yet.</li>
-    <li>Source: <a href="https://www.find-tender.service.gov.uk/">Find a Tender</a>, the official record of UK public procurement, run by the Cabinet Office. Contains public sector information licensed under the Open Government Licence v3.0. It covers signed contracts under the Procurement Act 2023 plus award notices still published under the older rules. Checked every 15 minutes. Everyone in the queue stands for the real public body that published the contract; their faces are invented. Built by Paddy Evans · <a href="https://github.com/padtrk/PublicPurse">code and data</a>.</li>
+    <li>Source: <a href="https://www.find-tender.service.gov.uk/">Find a Tender</a>, the official record of UK public procurement, run by the Cabinet Office. Contains public sector information licensed under the Open Government Licence v3.0. It covers signed contracts under the Procurement Act 2023 plus award notices still published under the older rules. Checked every 15 minutes. Each animal in the queue stands for the real public body named above it. The uniform follows the type of body; the species is picked at random and means nothing. Built by Paddy Evans · <a href="https://github.com/padtrk/PublicPurse">code and data</a>.</li>
   </ul>
 </div></footer>
 <script src="scene.js"></script>
@@ -153,7 +132,7 @@ footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}foote
 "use strict";
 const BIG=1e6, $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LABEL={build:"Building work",advice:"Advice & admin",it:"IT & software",design:"Engineering & design",health:"Health & care",school:"Education & training",repair:"Repairs & machinery",waste:"Waste & cleaning",energy:"Energy & water",transport:"Transport",science:"Science & research",food:"Food & catering",security:"Defence & security",property:"Property & grounds",leisure:"Leisure & culture",other:"Everything else"};
-const FLAG={nocontest:"NO CONTEST",small:"SMALL",onebid:"ONE BID",withheld:"WITHHELD"};
+const FLAG={nocontest:"No contest",small:"Small",onebid:"One bid",withheld:"Name withheld"};
 function money(v,long){ if(v==null)return long?"Price not given":"£?"; if(long)return "£"+Math.round(v).toLocaleString("en-GB"); if(v>=1e9)return "£"+(v/1e9).toFixed(v>=1e10?0:1)+"bn"; if(v>=999500)return "£"+(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,"")+"m"; if(v>=1e3)return "£"+Math.round(v/1e3)+"k"; return "£"+Math.round(v); }
 const hm=s=>s?s.slice(11,16):"", day=s=>s?new Date(s.slice(0,10)+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"";
 const flag=i=>i.withheld?"withheld":i.flag==="nocontest"?"nocontest":i.bids===1?"onebid":i.flag==="small"?"small":null;
@@ -170,7 +149,7 @@ function say(i){ const b=$("#say"); if(!i){b.innerHTML=`<div class="who">Nothing
   const f=flag(i); b.innerHTML=`<div class="who">${esc(i.buyer)}, ${hm(i.t)}</div><p>${esc(i.title.length>95?i.title.slice(0,92)+"…":i.title)}</p><div class="how">${money(i.v,true)} to ${esc(sup(i).slice(0,80))}${f==="nocontest"?". No contest.":f==="onebid"?". Only one bid.":""}</div>`; }
 function stats(){ const a=S.shown, v=a.reduce((n,i)=>n+(i.v||0),0), fw=S.data.frameworks||[];
   Scene.total(money(v)); $("#stats").innerHTML=`<div><b>${a.length}</b>contracts revealed</div><div><b>${money(v)}</b>agreed, before VAT</div><div class="nc"><b>${a.filter(i=>i.flag==="nocontest").length}</b>with no contest</div><div><b>${a.filter(i=>i.v==null).length}</b>with no price given</div>`;
-  $("#tot").innerHTML=`<span>${a.length} ITEMS</span><span>${money(v,true)}</span>`; }
+  $("#tot").innerHTML=`<span>${a.length} items</span><span>${money(v,true)}</span>`; }
 
 // ---- receipt and case file
 const row=i=>{const f=flag(i);return `<button class="line" data-id="${esc(i.id)}" aria-expanded="${S.open===i.id}"><span class="a">${hm(i.t)} <b>${esc(LABEL[i.cat])}</b> ${money(i.v)}</span><span class="b"><i>${esc(i.buyer)}</i>${f?`<em class="f ${f}" style="font-style:normal">${FLAG[f]}</em>`:""}</span></button>`;};
@@ -178,7 +157,7 @@ const pass=i=>S.filter==="big"?big(i):S.filter==="nocontest"?i.flag==="nocontest
 function receipt(){ $("#lines").innerHTML=S.shown.slice().reverse().filter(pass).map(row).join("")||`<p style="text-align:center;padding:20px">Nothing here yet.</p>`; }
 $("#lines").onclick=e=>{const l=e.target.closest(".line"); if(l)pick(l.dataset.id,true);};
 document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));receipt();});
-function stamp(i){ const f=flag(i); if(f==="nocontest")return["bad","NO CONTEST"]; if(f==="withheld")return["bad","NAME WITHHELD"]; if(f==="onebid")return["warn","ONE BID ONLY"]; if(f==="small")return["meh","SMALL, UNCONTESTED"]; if(/framework/i.test(i.method))return["meh","FROM A FRAMEWORK"]; if(/open|competitive|restricted/i.test(i.method))return["ok","COMPETED FOR"]; if(/limited/i.test(i.method))return["meh","INVITED BIDS"]; return["meh","METHOD NOT STATED"]; }
+function stamp(i){ const f=flag(i); if(f==="nocontest")return["bad","No contest"]; if(f==="withheld")return["bad","Name withheld"]; if(f==="onebid")return["warn","Only one bid"]; if(f==="small")return["meh","Small, no competition"]; if(/framework/i.test(i.method))return["meh","From a framework"]; if(/open|competitive|restricted/i.test(i.method))return["ok","Competed for"]; if(/limited/i.test(i.method))return["meh","Invited bids"]; return["meh","Method not stated"]; }
 function file(i){ const el=$("#file"); if(!i){el.innerHTML=`<h2>No file open</h2><p>Pick anything on the belt, in the basket or on the receipt.</p>`;return;}
   const [c,w]=stamp(i), s=i.sup.map(s=>s.ch?`<a href="https://find-and-update.company-information.service.gov.uk/company/${esc(s.ch)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)).join(", ")||"Not named";
   const lag=i.lag==null?"":i.lag<=0?", revealed the same day":`, revealed ${i.lag} day${i.lag===1?"":"s"} later`;
