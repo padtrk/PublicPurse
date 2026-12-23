@@ -19,7 +19,8 @@ Every contract a UK public body reveals it has signed appears on [Find a Tender]
 ## How it works
 
 - `build_data.py` reads the Find a Tender API (standard-library Python, no keys) and writes `data/today.json`, `data/yesterday.json` and `data/league.json`.
-- A GitHub Action (`.github/workflows/refresh.yml`) runs it every 15 minutes in the working day and commits the result.
+- A GitHub Action (`.github/workflows/refresh.yml`) stays running through the working day (`refresh.sh`), refreshing every 10 minutes and committing the result.
+- Prices that contradict their own notice, or are £1bn or more, are set aside and left out of totals (`price_check` in `build_data.py`). Once someone has read a notice and the price is right, add its number to `PRICE_OK`.
 - `index.html` is the page and `scene.js` draws the picture-book shop in code. There's no build step and there are no image files.
 - The four people at the belt stand for the public bodies behind the last four contracts. Their outfit follows the type of body; their faces are invented.
 - Fonts (Andika, Grandstander) are under the SIL Open Font License.

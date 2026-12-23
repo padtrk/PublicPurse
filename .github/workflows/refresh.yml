@@ -1,13 +1,22 @@
 name: Refresh data
 
+# GitHub often starts scheduled jobs hours late or skips them, so this doesn't rely on
+# one start per refresh. Any run that starts on a weekday between 3am and 8pm UK time
+# stays on, refreshing every 10 minutes from 7am (hourly before that). GitHub ends jobs
+# at 6 hours, so it hands over to a fresh run after about 5. Other runs refresh once.
 on:
   schedule:
-    - cron: "*/15 6-19 * * 1-5"   # every 15 minutes through the working day (UTC)
-    - cron: "7 */3 * * *"         # every 3 hours otherwise, so midnight rolls over
+    - cron: "23 1-19 * * 1-5"   # spare starts: at most one waits its turn, the rest drop
+    - cron: "7 */3 * * *"       # nights and weekends
   workflow_dispatch:
+    inputs:
+      handover:
+        description: Seconds before handing over to a fresh run
+        default: "18000"
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: refresh
@@ -16,20 +25,14 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Build data from Find a Tender
-        run: python3 build_data.py
-      - name: Commit if anything changed
-        run: |
-          git config user.name "Public Purse bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then echo "No change"; exit 0; fi
-          git commit -m "Refresh data $(date -u +%H:%M)"
-          git pull --rebase --quiet
-          git push
+      - name: Refresh through the working day
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HANDOVER: ${{ inputs.handover || '18000' }}
+        run: bash refresh.sh

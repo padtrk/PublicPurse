@@ -13,7 +13,7 @@ Run with no arguments (the GitHub Action does this every 15 minutes), or
   python3 build_data.py backfill 2026-04-01 2026-12-22
 to rebuild the league from a date range.  Standard library only.
 """
-import json, os, sys, time, socket, urllib.request, urllib.error, datetime as dt
+import re, json, os, sys, time, socket, urllib.request, urllib.error, datetime as dt
 socket.setdefaulttimeout(60)
 from zoneinfo import ZoneInfo
 
@@ -146,11 +146,44 @@ def is_framework(r):
     return bool(((r.get("tender") or {}).get("techniques") or {}).get("hasFrameworkAgreement"))
 
 
+def values(r):
+    vs = [c["value"] for c in r.get("contracts") or [] if (c.get("value") or {}).get("amount")]
+    return vs or [a["value"] for a in r.get("awards") or [] if (a.get("value") or {}).get("amount")]
+
+
+def foreign(r):
+    """'KZT 107,689,655' when the price isn't in pounds, else None."""
+    other = [v for v in values(r) if (v.get("currency") or "GBP") != "GBP"]
+    return f"{other[0]['currency']} {sum(v['amount'] for v in other):,.0f}" if other else None
+
+
 def amount(r):
-    v = sum(((c.get("value") or {}).get("amount") or 0) for c in r.get("contracts") or [])
-    if not v:
-        v = sum(((a.get("value") or {}).get("amount") or 0) for a in r.get("awards") or [])
-    return round(v, 2) if v else None
+    """Agreed price in pounds. None if there isn't one, or if it is in another currency."""
+    v = sum(x["amount"] for x in values(r))
+    return round(v, 2) if v and not foreign(r) else None
+
+
+# ---------------------------------------------------------------- prices to check
+# Notices someone has read and found to be right go here, e.g. "123456-2026".
+PRICE_OK = set()
+
+
+def price_check(i):
+    """Why a price should be checked by a person before it is added to a total, or None.
+
+    This never says a price is wrong. It says the notice gives a reason to look."""
+    v, title = i.get("v") or 0, i.get("title") or ""
+    if i["id"] in PRICE_OK:
+        return None
+    if (i.get("method") or "").startswith("Below threshold") and v > (5.4e6 if i["cat"] in ("build", "repair") else 1e6):
+        return "The notice describes this as a small, below-threshold contract, but the price is far too big for one. One of the two may be wrong."
+    care = i["cat"] == "health" and re.search(r"\bnhs\b|\bicb\b|health|integrated care", i["buyer"], re.I)
+    if v >= 1e9 and not care:
+        return "Prices of £1bn or more are held back until someone has read the notice. It could be a typing error, or a ceiling for a whole programme rather than the sum agreed."
+    if v >= 2e7 and len(i["sup"]) >= 3 and re.search(
+            r"framework|dynamic purchasing|\bdps\b|dynamic market|(select|standing) list|approved contractor", title, re.I):
+        return "The title reads like a shared list of suppliers, so the price may be a ceiling for all of them together, not a sum agreed."
+    return None
 
 
 def first_cpv(r):
@@ -232,7 +265,7 @@ def slim(r):
         "sup": [{"n": s["n"], "ch": s["ch"]} for s in sup],
         "title": (t.get("title") or "").strip(),
         "desc": desc[:300] + ("…" if len(desc) > 300 else ""),
-        "v": amount(r),
+        "v": amount(r), "cur": foreign(r),
         "cat": CATS.get((cpv or "")[:2], "other"),
         "what": cpvdesc,
         "method": method,
@@ -344,6 +377,8 @@ def run():
     tpath, ypath = os.path.join(DATA, "today.json"), os.path.join(DATA, "yesterday.json")
     cur = load(tpath, None)
     if cur and cur.get("date") != today.isoformat():
+        for i in cur["items"]:
+            i["check"] = price_check(i)
         save(ypath, cur)
         cur = None
     if not cur:
@@ -381,6 +416,8 @@ def run():
         if not i["enriched"] and i not in todo:
             i["enriched"] = True     # nothing to look up
     cur["items"].sort(key=lambda i: i["t"])
+    for i in cur["items"]:
+        i["check"] = price_check(i)
     cur["fetchedTo"] = now.isoformat(timespec="seconds")
     cur["generated"] = now.isoformat(timespec="seconds")
     save(tpath, cur)

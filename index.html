@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stats{display:flex;gap:28px}
 .stats div{font-size:15px;line-height:1.25;color:var(--soft);max-width:8em}
 .stats b{display:block;font:800 36px/1.05 var(--head);color:var(--ink)}
-.stats .nc b{color:var(--red)}
+.stats .nc b{color:var(--red)}.stats .ck b{color:var(--blue)}
 .keys{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .key{background:var(--yel);border:2.5px solid var(--ink);border-radius:10px;padding:6px 16px;font-weight:700}
 .key:hover{background:#ffd95f}.key:active{transform:translateY(2px)}.key:disabled{opacity:.5;cursor:default}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .receipt{padding:18px 16px 14px;border-radius:4px}
 .rhead{text-align:center;padding-bottom:12px;border-bottom:2px dashed var(--ink);line-height:1.4}
 .rhead strong{display:block;font:800 30px/1.1 var(--head);color:var(--red)}
-.filters{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.filters{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
 .filters button{background:#fff;border:2px solid var(--ink);border-radius:99px;padding:1px 13px;font-size:16px}
 .filters button[aria-pressed=true]{background:var(--ink);color:#fff}
 #lines{height:560px;overflow-y:auto}
@@ -55,13 +55,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .line .b{font-size:15px;color:#54463d}
 .line .b i{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .f{font-size:13px;font-weight:700;padding:0 8px;border-radius:99px;white-space:nowrap;align-self:center;line-height:1.5}
-.f.nocontest{background:var(--red);color:#fff}.f.onebid{background:var(--yel);color:var(--ink)}.f.small{background:#ece7df;color:var(--ink)}.f.withheld{background:var(--ink);color:#fff}
+.f.nocontest{background:var(--red);color:#fff}.f.onebid{background:var(--yel);color:var(--ink)}.f.check{background:var(--blue);color:#fff}.f.small{background:#ece7df;color:var(--ink)}.f.withheld{background:var(--ink);color:#fff}
 .tot{display:flex;justify-content:space-between;border-top:2px dashed var(--ink);padding:10px 4px 0;font-weight:700;font-size:18px}
 .file{border-radius:14px;padding:28px 32px}
 .file .top{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;align-items:center}
 .file .top img{width:112px;height:110px;background:var(--sky);border-radius:12px}
 .file h2{font-size:24px;line-height:1.3;margin:0 0 4px;overflow-wrap:anywhere;text-wrap:pretty}
 .file .price{font:800 42px/1.05 var(--head);margin:0;color:var(--blue)}
+.file .aside{background:var(--sky);border-radius:10px;padding:10px 14px;margin:18px 0 0;max-width:66ch}
 .file .desc{max-width:66ch;margin:16px 0}
 .file dl{display:grid;grid-template-columns:8em minmax(0,1fr);margin:0}
 .file dt,.file dd{padding:7px 0;border-top:1px solid #d9d2c8;margin:0;overflow-wrap:anywhere}
@@ -90,7 +91,7 @@ footer{background:#fff3d4;border-top:4px solid var(--ink);margin-top:44px;paddin
 footer h2{font:800 26px/1.2 var(--head);margin:0 0 8px}
 footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}footer a{color:var(--blue)}
 @media (max-width:900px){
- .hud .wrap{grid-template-columns:minmax(0,1fr)}.stats{justify-content:space-between;gap:10px}
+ .hud .wrap{grid-template-columns:minmax(0,1fr)}.stats{justify-content:space-between;gap:10px;flex-wrap:wrap}
  .desk .wrap{grid-template-columns:minmax(0,1fr)}.desk{padding-top:24px}#lines{height:430px}.file{padding:20px 18px;order:-1}
  #status{margin-left:0;flex-basis:100%}}
 @media (max-width:520px){.wrap{padding-left:14px;padding-right:14px}.say p{font-size:20px}.stats b{font-size:27px}.stats div{font-size:14px}.file .top{grid-template-columns:76px minmax(0,1fr);gap:14px}.file .top img{width:76px;height:75px}.file h2{font-size:19px}.file .price{font-size:30px}.file dl{grid-template-columns:6.4em minmax(0,1fr)}}
@@ -108,7 +109,7 @@ footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}foote
 
 <section class="desk" aria-label="The clerk's desk"><div class="wrap">
   <div class="receipt"><div class="rhead"><strong>Public Purse</strong><span id="rdate"></span><br>Contracts revealed, newest first
-    <div class="filters" role="group" aria-label="Filter the receipt"><button data-f="all" aria-pressed="true">All</button><button data-f="big" aria-pressed="false">£1m+</button><button data-f="nocontest" aria-pressed="false">No contest</button></div></div>
+    <div class="filters" role="group" aria-label="Filter the receipt"><button data-f="all" aria-pressed="true">All</button><button data-f="big" aria-pressed="false">£1m+</button><button data-f="nocontest" aria-pressed="false">No contest</button><button data-f="check" aria-pressed="false">Check price</button></div></div>
     <div id="lines" tabindex="-1"></div><div class="tot" id="tot"></div></div>
   <article class="file" id="file" aria-live="polite"></article>
 </div></section>
@@ -122,9 +123,10 @@ footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}foote
     <li><b>Revealed, not bought, today.</b> A contract appears when the public body publishes its contract details notice. That's usually about 12 days after signing, and sometimes months later. Each receipt line gives both dates.</li>
     <li><b>Values are what was agreed, excluding VAT,</b> not what has been paid so far.</li>
     <li><b>Frameworks are left out of the totals.</b> These are umbrella agreements with ceiling values that may never be spent. The contracts later bought under them are counted.</li>
+    <li><b>Some prices are set aside.</b> If a notice contradicts itself, or gives £1bn or more, the price is marked "check price" and left out of the totals until someone has read it. That isn't proof of a mistake, and smaller errors will still get through.</li>
     <li><b>A "no contest" stamp is not an accusation.</b> Some work can only be done by one supplier, such as moving a gas main that a utility owns. The stamp marks where to look, and the notice gives the stated reason.</li>
     <li><b>The league counts each registered company separately.</b> Firms that win through several subsidiaries aren't combined yet.</li>
-    <li>Source: <a href="https://www.find-tender.service.gov.uk/">Find a Tender</a>, the official record of UK public procurement, run by the Cabinet Office. Contains public sector information licensed under the Open Government Licence v3.0. It covers signed contracts under the Procurement Act 2023 plus award notices still published under the older rules. Checked every 15 minutes. Each animal in the queue stands for the real public body named above it. The uniform follows the type of body; the species is picked at random and means nothing. Built by Paddy Evans · <a href="https://github.com/padtrk/PublicPurse">code and data</a>.</li>
+    <li>Source: <a href="https://www.find-tender.service.gov.uk/">Find a Tender</a>, the official record of UK public procurement, run by the Cabinet Office. Contains public sector information licensed under the Open Government Licence v3.0. It covers signed contracts under the Procurement Act 2023 plus award notices still published under the older rules. Checked about every 10 minutes on weekdays, 7am to 8pm. Each animal in the queue stands for the real public body named above it. The uniform follows the type of body; the species is picked at random and means nothing. Built by Paddy Evans · <a href="https://github.com/padtrk/PublicPurse">code and data</a>.</li>
   </ul>
 </div></footer>
 <script src="scene.js"></script>
@@ -132,11 +134,11 @@ footer ul{margin:0;padding-left:20px;max-width:78ch}footer li{margin:7px 0}foote
 "use strict";
 const BIG=1e6, $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LABEL={build:"Building work",advice:"Advice & admin",it:"IT & software",design:"Engineering & design",health:"Health & care",school:"Education & training",repair:"Repairs & machinery",waste:"Waste & cleaning",energy:"Energy & water",transport:"Transport",science:"Science & research",food:"Food & catering",security:"Defence & security",property:"Property & grounds",leisure:"Leisure & culture",other:"Everything else"};
-const FLAG={nocontest:"No contest",small:"Small",onebid:"One bid",withheld:"Name withheld"};
+const FLAG={nocontest:"No contest",small:"Small",onebid:"One bid",withheld:"Name withheld",check:"Check price"};
 function money(v,long){ if(v==null)return long?"Price not given":"£?"; if(long)return "£"+Math.round(v).toLocaleString("en-GB"); if(v>=1e9)return "£"+(v/1e9).toFixed(v>=1e10?0:1)+"bn"; if(v>=999500)return "£"+(v/1e6).toFixed(v>=1e8?0:1).replace(/\.0$/,"")+"m"; if(v>=1e3)return "£"+Math.round(v/1e3)+"k"; return "£"+Math.round(v); }
 const hm=s=>s?s.slice(11,16):"", day=s=>s?new Date(s.slice(0,10)+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"";
-const flag=i=>i.withheld?"withheld":i.flag==="nocontest"?"nocontest":i.bids===1?"onebid":i.flag==="small"?"small":null;
-const big=i=>(i.v||0)>=BIG, sup=i=>i.sup.map(s=>s.n).join(", ")||"supplier not named", meta=i=>({price:money(i.v),flag:flag(i)}), byT=(a,b)=>a.t.localeCompare(b.t);
+const flag0=i=>i.withheld?"withheld":i.flag==="nocontest"?"nocontest":i.bids===1?"onebid":i.flag==="small"?"small":null;
+const flag=i=>i.check?"check":flag0(i), val=i=>i.check?0:i.v||0, big=i=>val(i)>=BIG, kind=i=>i.check?"aside":big(i), sup=i=>i.sup.map(s=>s.n).join(", ")||"supplier not named", price=(i,l)=>i.cur?(l?i.cur+" (not in pounds)":"not £"):money(i.v,l), meta=i=>({price:price(i),flag:flag(i)}), byT=(a,b)=>a.t.localeCompare(b.t);
 const S={today:null,yday:null,data:null,which:"today",shown:[],belt:[],queue:[],seen:new Set(),filter:"all",open:null,replay:false,timer:null,sound:false,lk:"byValue",L:null};
 const still=matchMedia("(prefers-reduced-motion:reduce)");
 
@@ -146,22 +148,22 @@ $("#snd").onclick=e=>{S.sound=!S.sound;e.target.textContent="Sound: "+(S.sound?"
 
 // ---- narration
 function say(i){ const b=$("#say"); if(!i){b.innerHTML=`<div class="who">Nothing on the belt yet</div><p>The first contract of the day usually turns up at about 8am on a weekday.</p>`;return;}
-  const f=flag(i); b.innerHTML=`<div class="who">${esc(i.buyer)}, ${hm(i.t)}</div><p>${esc(i.title.length>95?i.title.slice(0,92)+"…":i.title)}</p><div class="how">${money(i.v,true)} to ${esc(sup(i).slice(0,80))}${f==="nocontest"?". No contest.":f==="onebid"?". Only one bid.":""}</div>`; }
-function stats(){ const a=S.shown, v=a.reduce((n,i)=>n+(i.v||0),0), fw=S.data.frameworks||[];
-  Scene.total(money(v)); $("#stats").innerHTML=`<div><b>${a.length}</b>contracts revealed</div><div><b>${money(v)}</b>agreed, before VAT</div><div class="nc"><b>${a.filter(i=>i.flag==="nocontest").length}</b>with no contest</div><div><b>${a.filter(i=>i.v==null).length}</b>with no price given</div>`;
-  $("#tot").innerHTML=`<span>${a.length} items</span><span>${money(v,true)}</span>`; }
+  const f=flag(i); b.innerHTML=`<div class="who">${esc(i.buyer)}, ${hm(i.t)}</div><p>${esc(i.title.length>95?i.title.slice(0,92)+"…":i.title)}</p><div class="how">${price(i,true)} to ${esc(sup(i).slice(0,80))}${f==="nocontest"?". No contest.":f==="onebid"?". Only one bid.":f==="check"?". Set aside: price needs checking.":""}</div>`; }
+function stats(){ const a=S.shown, v=a.reduce((n,i)=>n+val(i),0), ck=a.filter(i=>i.check).length, fw=S.data.frameworks||[];
+  Scene.total(money(v)); $("#stats").innerHTML=`<div><b>${a.length}</b>contracts revealed</div><div><b>${money(v)}</b>agreed, before VAT</div><div class="nc"><b>${a.filter(i=>i.flag==="nocontest").length}</b>with no contest</div><div><b>${a.filter(i=>i.v==null).length}</b>with no price given</div>${ck?`<div class="ck"><b>${ck}</b>set aside, price to check</div>`:""}`;
+  $("#tot").innerHTML=`<span>${a.length} items${ck?`, ${ck} set aside`:""}</span><span>${money(v,true)}</span>`; }
 
 // ---- receipt and case file
-const row=i=>{const f=flag(i);return `<button class="line" data-id="${esc(i.id)}" aria-expanded="${S.open===i.id}"><span class="a">${hm(i.t)} <b>${esc(LABEL[i.cat])}</b> ${money(i.v)}</span><span class="b"><i>${esc(i.buyer)}</i>${f?`<em class="f ${f}" style="font-style:normal">${FLAG[f]}</em>`:""}</span></button>`;};
-const pass=i=>S.filter==="big"?big(i):S.filter==="nocontest"?i.flag==="nocontest":true;
+const row=i=>{const f=flag(i);return `<button class="line" data-id="${esc(i.id)}" aria-expanded="${S.open===i.id}"><span class="a">${hm(i.t)} <b>${esc(LABEL[i.cat])}</b> ${price(i)}</span><span class="b"><i>${esc(i.buyer)}</i>${f?`<em class="f ${f}" style="font-style:normal">${FLAG[f]}</em>`:""}</span></button>`;};
+const pass=i=>S.filter==="big"?big(i):S.filter==="check"?!!i.check:S.filter==="nocontest"?i.flag==="nocontest":true;
 function receipt(){ $("#lines").innerHTML=S.shown.slice().reverse().filter(pass).map(row).join("")||`<p style="text-align:center;padding:20px">Nothing here yet.</p>`; }
 $("#lines").onclick=e=>{const l=e.target.closest(".line"); if(l)pick(l.dataset.id,true);};
 document.querySelectorAll(".filters button").forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));receipt();});
-function stamp(i){ const f=flag(i); if(f==="nocontest")return["bad","No contest"]; if(f==="withheld")return["bad","Name withheld"]; if(f==="onebid")return["warn","Only one bid"]; if(f==="small")return["meh","Small, no competition"]; if(/framework/i.test(i.method))return["meh","From a framework"]; if(/open|competitive|restricted/i.test(i.method))return["ok","Competed for"]; if(/limited/i.test(i.method))return["meh","Invited bids"]; return["meh","Method not stated"]; }
+function stamp(i){ const f=flag0(i); if(f==="nocontest")return["bad","No contest"]; if(f==="withheld")return["bad","Name withheld"]; if(f==="onebid")return["warn","Only one bid"]; if(f==="small")return["meh","Small, no competition"]; if(/framework/i.test(i.method))return["meh","From a framework"]; if(/open|competitive|restricted/i.test(i.method))return["ok","Competed for"]; if(/limited/i.test(i.method))return["meh","Invited bids"]; return["meh","Method not stated"]; }
 function file(i){ const el=$("#file"); if(!i){el.innerHTML=`<h2>No file open</h2><p>Pick anything on the belt, in the basket or on the receipt.</p>`;return;}
   const [c,w]=stamp(i), s=i.sup.map(s=>s.ch?`<a href="https://find-and-update.company-information.service.gov.uk/company/${esc(s.ch)}" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)).join(", ")||"Not named";
   const lag=i.lag==null?"":i.lag<=0?", revealed the same day":`, revealed ${i.lag} day${i.lag===1?"":"s"} later`;
-  el.innerHTML=`<div class="top"><img src="${Scene.icon(i.cat)}" alt=""><div><h2>${esc(i.title||LABEL[i.cat])}</h2><p class="price">${money(i.v,true)}</p></div></div>
+  el.innerHTML=`<div class="top"><img src="${Scene.icon(i.cat)}" alt=""><div><h2>${esc(i.title||LABEL[i.cat])}</h2><p class="price">${price(i,true)}</p></div></div>${i.check?`<p class="aside"><b>Set aside, not in the total.</b> ${esc(i.check)}</p>`:""}
   <div class="stamp ${c}">${w}</div>${i.desc?`<p class="desc">${esc(i.desc)}</p>`:""}
   <dl><dt>Bought by</dt><dd>${esc(i.buyer)}</dd><dt>Supplier</dt><dd>${s}</dd><dt>What for</dt><dd>${esc(i.what||LABEL[i.cat])}</dd><dt>Signed</dt><dd>${i.signed?day(i.signed):"Date not given"}${lag}</dd><dt>How chosen</dt><dd>${esc(i.plain)}${i.reason?` Reason given: ${esc(i.reason)}.`:""}</dd>${i.bids!=null?`<dt>Bids</dt><dd>${i.bids}${i.bids===1?" (for at least one part of the contract)":""}</dd>`:""}</dl>
   <p><a href="${esc(i.url)}" target="_blank" rel="noopener">Check it: the official notice</a></p>`;
@@ -173,9 +175,9 @@ function pick(id,fromList){ const i=S.shown.find(x=>x.id===id); if(!i)return; S.
 
 // ---- belt
 function ring(i){ const out=S.belt.length>=Scene.slots?S.belt.shift():null; S.belt.push(i); S.shown.push(i);
-  Scene.push(i,meta,out,out&&big(out),S.replay?S.gap*.75:750,()=>{ if(!S.replay&&out)blip(!big(out)?false:true); }); if(!S.replay)blip(false); if(S.replay&&S.shown.length%6)return stats(); say(i); stats(); receipt(); }
+  Scene.push(i,meta,out,out&&kind(out),S.replay?S.gap*.75:750,()=>{ if(!S.replay&&out)blip(big(out)); }); if(!S.replay)blip(false); if(S.replay&&S.shown.length%6)return stats(); say(i); stats(); receipt(); }
 function lay(items){ const a=items.slice().sort(byT), n=Scene.slots, head=a.slice(0,-n); S.shown=a; S.belt=a.slice(-n);
-  Scene.reset(head.filter(big),head.filter(i=>!big(i)).length); Scene.place(S.belt,meta); say(a[a.length-1]); stats(); receipt(); }
+  Scene.reset(head.filter(big),head.filter(i=>!big(i)&&!i.check).length); Scene.place(S.belt,meta); say(a[a.length-1]); stats(); receipt(); }
 function pump(){ clearTimeout(S.timer); if(!S.queue.length){ if(S.replay){S.replay=false;$("#replay").disabled=false;say(S.shown.at(-1));receipt();} return; }
   S.timer=setTimeout(()=>{ring(S.queue.shift());pump();},S.replay?S.gap:Math.max(5000,Math.min(75000,600000/S.queue.length))); }
 $("#replay").onclick=()=>{ if(still.matches)return; S.queue=S.data.items.slice().sort(byT); S.shown=[];S.belt=[];S.replay=true;S.gap=Math.max(170,Math.min(600,36000/S.data.items.length));$("#replay").disabled=true;Scene.reset([],0);Scene.place([],meta);receipt();stats();pump();$("#stage").scrollIntoView({behavior:"smooth"}); };
@@ -186,7 +188,7 @@ function status(err){ const c=shut(); Scene.closed(c&&!S.replay&&S.which==="toda
 async function get(n){ const r=await fetch(`data/${n}?t=${Date.now()}`,{cache:"no-store"}); if(!r.ok)throw Error(n); return r.json(); }
 function show(w){ S.which=w; S.data=S[w]; S.queue=[];clearTimeout(S.timer);S.replay=false;$("#replay").disabled=false; S.seen=new Set(S.data.items.map(i=>i.id)); $("#rdate").textContent=day(S.data.date);
   lay(S.data.items); const b=$("#swap"); b.hidden=!S.yday; b.textContent=w==="today"?"Show yesterday":"Back to today";
-  const best=S.data.items.filter(i=>i.flag==="nocontest").sort((a,b)=>(b.v||0)-(a.v||0))[0]||S.shown.at(-1); S.open=best&&best.id; file(best); receipt(); status(); }
+  const best=S.data.items.filter(i=>i.flag==="nocontest").sort((a,b)=>val(b)-val(a))[0]||S.shown.at(-1); S.open=best&&best.id; file(best); receipt(); status(); }
 async function poll(){ try{ const t=await get("today.json"); if(t.date!==S.today.date){S.yday=S.today;S.today=t;if(S.which==="today")show("today");return;} S.today=t;
     if(S.which==="today"&&!S.replay){ S.data=t; const m=new Map(t.items.map(i=>[i.id,i])); S.shown.forEach(i=>{const n=m.get(i.id);if(n){i.bids=n.bids;i.reason=n.reason;}}); const f=t.items.filter(i=>!S.seen.has(i.id)).sort(byT); f.forEach(i=>{S.seen.add(i.id);S.queue.push(i);}); if(f.length)pump(); } status();
   }catch(e){status("Couldn't reach the till roll. Trying again shortly.");} }
@@ -196,7 +198,7 @@ function league(){ const L=S.L; $("#league").innerHTML=Object.entries(L.cats).fi
 document.querySelectorAll(".toggle button").forEach(b=>b.onclick=()=>{S.lk=b.dataset.k;document.querySelectorAll(".toggle button").forEach(x=>x.setAttribute("aria-pressed",x===b));if(S.L)league();});
 
 (async()=>{ const tip=$("#tip");
-  await Scene.init($("#cv"),{pick:id=>pick(id),resized:()=>{ if(S.data&&!S.replay){S.queue=[];lay(S.data.items);} },hover:(i,e)=>{ tip.hidden=!i; if(!i)return; tip.innerHTML=`<b>${esc(i.buyer)}</b>${esc(LABEL[i.cat])}, ${money(i.v,true)}`; const r=$("#stage").getBoundingClientRect(); let x=e.clientX-r.left+16,y=e.clientY-r.top+16; tip.style.left=Math.min(x,r.width-300)+"px"; tip.style.top=Math.min(y,r.height-90)+"px"; }});
+  await Scene.init($("#cv"),{pick:id=>pick(id),resized:()=>{ if(S.data&&!S.replay){S.queue=[];lay(S.data.items);} },hover:(i,e)=>{ tip.hidden=!i; if(!i)return; tip.innerHTML=`<b>${esc(i.buyer)}</b>${esc(LABEL[i.cat])}, ${price(i,true)}`; const r=$("#stage").getBoundingClientRect(); let x=e.clientX-r.left+16,y=e.clientY-r.top+16; tip.style.left=Math.min(x,r.width-300)+"px"; tip.style.top=Math.min(y,r.height-90)+"px"; }});
   try{S.today=await get("today.json");}catch(e){$("#say").innerHTML=`<div class="who">The till has jammed</div><p>Today's contracts didn't load. Try again in a few minutes.</p>`;return;}
   try{S.yday=await get("yesterday.json");}catch(e){}
   show(S.today.items.length<4&&S.yday?"yday":"today"); setInterval(poll,120000); setInterval(()=>status(),60000);
