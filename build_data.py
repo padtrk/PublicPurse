@@ -389,9 +389,18 @@ def run():
     store = load(spath, None) or new_store()
     yday = today - dt.timedelta(days=1)
     if store.get("through") != yday.isoformat() and not os.environ.get("SKIP_LEAGUE"):
-        fill_league(store, yday, max_days=7)
-        save(spath, store)
-        save(lpath, render_league(store))
+        # one day at a time, saved as it goes: if the source stops answering, today's contracts still get published
+        for _ in range(7):
+            if store.get("through") == yday.isoformat():
+                break
+            try:
+                fill_league(store, yday, max_days=1)
+            except Exception as e:
+                print("league paused:", e, file=sys.stderr)
+                store = load(spath, None) or new_store()   # drop the half-finished day
+                break
+            save(spath, store)
+            save(lpath, render_league(store))
     print(f"{len(fresh)} new contracts; {len(cur['items'])} today; league through {store.get('through')}")
 
 
